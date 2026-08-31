@@ -1,0 +1,37 @@
+# One-command run:  docker compose up --build   then open http://localhost:7860
+#
+# Reads GROQ_API_KEY (and the optional overrides below) from your local
+# .env file — see .env.example. The app starts fine without a key and
+# shows a clear message in the UI instead of fake output.
+#
+# The port binds to 127.0.0.1 (localhost-only) by default: anyone who can
+# reach the UI can upload resumes (PII) and burn your Groq quota, so the
+# app is not exposed to the network unless you deliberately change the
+# bind (see README "Deployment notes"). If you do expose it, set
+# APP_AUTH="user:password" to gate the UI with a login screen.
+
+services:
+  talentgraph-ai:
+    build: .
+    ports:
+      - "127.0.0.1:7860:7860"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      HYBRID_ALPHA: ${HYBRID_ALPHA:-0.0}
+      GROQ_TEMPERATURE: ${GROQ_TEMPERATURE:-0.0}
+      BATCH_CONCURRENCY: ${BATCH_CONCURRENCY:-4}
+      QDRANT_PATH: ${QDRANT_PATH:-/app/qdrant_data}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/talentgraph.db}
+      APP_AUTH: ${APP_AUTH:-}
+    volumes:
+      # Persist the MiniLM model download across container restarts.
+      - hf-cache:/app/.hf-cache
+      # Persist indexed candidates (on-disk Qdrant) across restarts.
+      - qdrant-data:/app/qdrant_data
+      # Persist evaluation history database across restarts.
+      - db-data:/app/talentgraph.db
+
+volumes:
+  hf-cache:
+  qdrant-data:
+  db-data:

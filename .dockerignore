@@ -1,0 +1,15 @@
+# Keep the build context small — none of these are needed in the image.
+.venv
+.git
+.github
+.env
+__pycache__
+*.pyc
+.pytest_cache
+qdrant_data
+tests
+scripts
+TalentGraph_AI_Applied_Fixes.md
+# Local build artifacts from `pip install -e .` / `pip install .`
+build
+*.egg-info

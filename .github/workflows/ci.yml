@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly live-API check, Tuesday 09:00 UTC — keeps Groq API usage to
+    # one scheduled run per week instead of running live tests on every
+    # push (cost/latency control, per CLAUDE.md Tier 1).
+    - cron: "0 9 * * 2"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-tests:
+    name: Offline tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up env (shared with the live job — see
+          .github/actions/setup-env)
+        uses: ./.github/actions/setup-env
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Lint with ruff (version pinned in the lockfile)
+        run: ruff check .
+
+      - name: Run offline unit tests
+        run: python -m pytest tests/test_core.py tests/test_ranking.py -v
+
+      - name: Run smoke test
+        run: python scripts/smoke_test.py
+
+      - name: Run scorer benchmark
+        # CI runners have network access, so the MiniLM embedder downloads
+        # here and the FULL hybrid (cosine + adjacency) benchmark runs.
+        run: python scripts/benchmark_scorer.py
+
+  live-tests:
+    name: Live Groq agent tests (scheduled)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up env (shared with the offline job — see
+          .github/actions/setup-env)
+        uses: ./.github/actions/setup-env
+        with:
+          python-version: "3.12"
+
+      # A scheduled live run that silently skips (missing secret → the
+      # @requires_groq skipif kicks in) would be a false green — fail
+      # loudly instead, per the repo's "no silent passes" discipline.
+      - name: Fail loudly if scheduled run has no API key
+        if: github.event_name == 'schedule'
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::Scheduled live job requires the GROQ_API_KEY repository secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Run live agent tests
+        run: python -m pytest tests/test_agents_live.py -v

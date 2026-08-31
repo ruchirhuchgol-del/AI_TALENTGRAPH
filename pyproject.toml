@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "talentgraph-ai"
+dynamic = ["version"]
+description = "Zero-cost, agentic skills-matching platform: local resume parsing, hybrid semantic + knowledge-graph scoring, and a 3-agent Groq evaluation chain."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# Runtime deps mirror requirements.txt (which the Dockerfile installs).
+# Keep the two in sync when adding a dependency.
+dependencies = [
+    "gradio>=4.0",
+    "groq>=0.11.0",
+    "pymupdf>=1.24.0",
+    "python-docx>=1.1.0",
+    "pydantic>=2.6.0",
+    "sentence-transformers>=3.0.0",
+    "qdrant-client>=1.9.0",
+    "networkx>=3.2",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+# Dev/test tooling — install with: pip install -e ".[dev]"
+dev = [
+    "pytest>=8.0.0",
+    "reportlab>=4.0.0",
+    "ruff==0.15.21",
+]
+
+# Single source of truth for the version: src/__init__.py.
+[tool.setuptools.dynamic]
+version = { attr = "src.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+# --- Ruff (lint) ---
+# Run: ruff check .   —  pinned in CI (.github/workflows/ci.yml) so the
+# linter version can't drift out from under the documented results.
+[tool.ruff]
+# 120: the repo's data files (eval_set.py) and UI strings legitimately
+# run past 100; lines beyond 120 are wrapped where practical.
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes, I: isort, B: bugbear, BLE: blind-except,
+# UP: pyupgrade, C4: comprehensions, SIM: simplify, RUF: ruff-specific.
+# Deliberately moderate: strict enough to catch real bugs (unused imports,
+# shadowing, blind excepts, mutable defaults), loose enough to leave the
+# codebase's readable style alone. Add a rule only if it earns its keep.
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "C4", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests intentionally exercise error paths and pin internals.
+"tests/*" = ["BLE001"]

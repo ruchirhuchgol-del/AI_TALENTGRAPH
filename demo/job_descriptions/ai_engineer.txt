@@ -1,0 +1,28 @@
+AI Engineer — Agentic Systems
+
+About the Role
+We are seeking an AI Engineer proficient in Python, FastAPI, PyTorch, Docker, LangChain, PostgreSQL, and AWS. The role requires 3+ years of experience building production ML systems, strong software engineering practices, and experience with LLM-powered applications.
+
+Key Responsibilities
+- Design and implement production-grade AI/ML systems
+- Build and deploy LLM-powered applications using frameworks like LangChain or CrewAI
+- Develop REST APIs with FastAPI for model serving
+- Manage containerized deployments with Docker
+- Work with vector databases (Qdrant, Pinecone) for retrieval-augmented generation
+- Collaborate with cross-functional teams to deliver AI-powered features
+
+Required Skills
+- Python (5+ years)
+- FastAPI or similar async web frameworks
+- PyTorch or TensorFlow
+- Docker and container orchestration
+- PostgreSQL or similar relational databases
+- AWS or GCP cloud services
+- Git version control
+- Experience with LLM APIs (OpenAI, Groq, Anthropic)
+
+Nice to Have
+- Experience with CrewAI, LangGraph, or similar agent frameworks
+- Published research in NLP or ML
+- Experience with RAG pipelines
+- Kubernetes deployment experience
