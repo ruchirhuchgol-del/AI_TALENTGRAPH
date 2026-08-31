@@ -1,49 +1,65 @@
-# TalentGraph AI
+
+````markdown
+<div align="center">
+
+# 🧠 TalentGraph AI
 
 [![CI](https://github.com/ruchirhuchgol-del/Talentgraph_ai/actions/workflows/ci.yml/badge.svg)](https://github.com/ruchirhuchgol-del/Talentgraph_ai/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+![Version](https://img.shields.io/badge/version-6.0.0-blue)
+![Tests](https://img.shields.io/badge/tests-371%20passed-brightgreen)
+![Groq](https://img.shields.io/badge/Groq-Llama--3.3--70B-orange)
+![Python](https://img.shields.io/badge/Python-3%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
+![Deterministic](https://img.shields.io/badge/temperature-0.0-2ea44f)
+
 **Explainable AI Candidate Evaluation & Ranking Platform**
+
+</div>
 
 Zero-cost, agentic skills-matching platform. Parses resumes locally, scores
 them against a job description using a hybrid of semantic similarity and a
 skill-adjacency knowledge graph, and runs a 4-agent evaluation chain (real
 Groq API calls, not hardcoded output) to produce a recruiter brief.
 
+> [!TIP]
 > **How this was built — the fake-agent bug that started it:** see
 > [`HOW_IT_WAS_BUILT.md`](HOW_IT_WAS_BUILT.md).
 
 ---
 
-## Table of Contents
+## 📑 Table of Contents
 
-- [Problem](#problem)
-- [Solution](#solution)
-- [System Design Paradigms](#system-design-paradigms)
-- [Architecture](#architecture)
-- [State Diagrams](#state-diagrams)
-- [Workflow Diagrams](#workflow-diagrams)
-- [Execution Modes](#execution-modes)
-- [Evaluation Pipeline](#evaluation-pipeline)
-- [Deterministic Ranking](#deterministic-ranking)
-- [AI Agents](#ai-agents)
-- [Knowledge Graph](#knowledge-graph)
-- [Persistence](#persistence)
-- [API](#api)
-- [Observability](#observability)
-- [Security](#security)
-- [Deployment](#deployment)
-- [Evaluation Results](#evaluation-results)
-- [Demo Mode](#demo-mode)
-- [Testing](#testing)
-- [Project Structure](#project-structure)
-- [Limitations](#limitations)
-- [Future Work](#future-work)
-- [License](#license)
+- [Problem](#-problem)
+- [Solution](#-solution)
+- [System Design Paradigms](#-system-design-paradigms)
+- [Architecture](#-architecture)
+- [State Diagrams](#-state-diagrams)
+- [Workflow Diagrams](#-workflow-diagrams)
+- [Execution Modes](#-execution-modes)
+- [Evaluation Pipeline](#-evaluation-pipeline)
+- [Deterministic Ranking](#-deterministic-ranking)
+- [AI Agents](#-ai-agents)
+- [Knowledge Graph](#-knowledge-graph)
+- [Persistence](#-persistence)
+- [API](#-api)
+- [Observability](#-observability)
+- [Security](#-security)
+- [Deployment](#-deployment)
+- [Evaluation Results](#-evaluation-results)
+- [Demo Mode](#-demo-mode)
+- [Testing](#-testing)
+- [Project Structure](#-project-structure)
+- [Limitations](#-limitations)
+- [Future Work](#-future-work)
+- [License](#-license)
+- [Contributing](#-contributing)
+- [Acknowledgments](#-acknowledgments)
 
 ---
 
-## Problem
+## 🔍 Problem
 
 Resume screening is repetitive, biased, and slow. Existing "AI recruitment"
 tools often produce opaque scores with no explainability. TalentGraph AI
@@ -57,7 +73,7 @@ addresses this with:
   a structured skill knowledge graph (46 nodes, 52 edges)
 - **Zero-cost operation**: Runs on Groq's free tier with local Qdrant storage
 
-## Solution
+## 💡 Solution
 
 TalentGraph AI implements a 4-agent evaluation pipeline:
 
@@ -68,11 +84,11 @@ TalentGraph AI implements a 4-agent evaluation pipeline:
 
 ---
 
-## System Design Paradigms
+## 🏛️ System Design Paradigms
 
 TalentGraph AI applies several established software design patterns:
 
-### 1. Application Service Pattern
+### 🧩 1. Application Service Pattern
 
 `CandidatePipeline` is a **thin orchestration layer** that coordinates domain
 services without owning business logic. It follows the Application Service
@@ -97,7 +113,7 @@ pattern from Domain-Driven Design:
 - ❌ Call LLM APIs directly (that's the provider/agents)
 - ❌ Render UI (that's `ui.py`)
 
-### 2. Provider Pattern (Strategy)
+### 🔀 2. Provider Pattern (Strategy)
 
 The `EvaluationProvider` protocol abstracts LLM and retrieval operations,
 enabling **dependency injection** and **test doubles**:
@@ -117,7 +133,7 @@ enabling **dependency injection** and **test doubles**:
 - Pipeline code is identical for both modes
 - No `if demo_mode:` branches in business logic
 
-### 3. Repository Pattern
+### 🗄️ 3. Repository Pattern
 
 Persistence uses the Repository pattern to abstract database access:
 
@@ -137,14 +153,14 @@ Persistence uses the Repository pattern to abstract database access:
 └─────────────────────────────────────────┘
 ```
 
-### 4. Circuit Breaker (Soft)
+### ⚡ 4. Circuit Breaker (Soft)
 
 Retry logic implements a soft circuit breaker:
 - **Transient failures** (429, 502, 503, timeout): retry with exponential backoff
 - **Permanent failures** (401, 400): fail immediately, no retry
 - **Budget**: Max `GROQ_RETRY_ATTEMPTS` (default 4) per call
 
-### 5. Event Sourcing (Lightweight)
+### 🧾 5. Event Sourcing (Lightweight)
 
 Every evaluation produces an `EvaluationTelemetry` record — a lightweight
 event log capturing the full lifecycle:
@@ -160,12 +176,12 @@ Event: evaluation_completed
   → tokens_total, latency_seconds, status
 ```
 
-### 6. CQRS (Command-Query Separation)
+### 🔁 6. CQRS (Command-Query Separation)
 
 - **Commands** (writes): `begin_evaluation()`, `complete_evaluation()`, `fail_evaluation()`
 - **Queries** (reads): `list_recent()`, `get_candidate_history()`, `count_by_status()`
 
-### 7. Hexagonal Architecture (Ports & Adapters)
+### 🧱 7. Hexagonal Architecture (Ports & Adapters)
 
 The core domain (`pipeline`, `ranking`, `schemas`) has **no outward dependencies**.
 Adapters (UI, API, persistence) depend inward:
@@ -190,9 +206,9 @@ Adapters (UI, API, persistence) depend inward:
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
-### High-Level System Architecture
+### 🏢 High-Level System Architecture
 
 ```
                          ┌───────────────────────┐
@@ -255,7 +271,7 @@ Adapters (UI, API, persistence) depend inward:
         └─────────────┘    └────────────┘    └──────────────┘
 ```
 
-### Dependency Direction (Enforced by 18 Architecture Tests)
+### 📐 Dependency Direction (Enforced by 18 Architecture Tests)
 
 ```
 UI / API
@@ -284,7 +300,7 @@ CandidatePipeline
 - `retrieval → ui`
 - `persistence → ui`
 
-### Data Flow Contract
+### 🌊 Data Flow Contract
 
 ```
 ExtractedResume (validated)
@@ -309,9 +325,9 @@ CandidateEvaluationResult (structured)
 
 ---
 
-## State Diagrams
+## 🔄 State Diagrams
 
-### Evaluation Lifecycle State Machine
+### 🚦 Evaluation Lifecycle State Machine
 
 ```
                     ┌──────────────────┐
@@ -347,7 +363,7 @@ CandidateEvaluationResult (structured)
 }
 ```
 
-### Execution Mode State Machine
+### 🎚️ Execution Mode State Machine
 
 ```
                     ┌──────────────────┐
@@ -377,7 +393,7 @@ CandidateEvaluationResult (structured)
 - `EXECUTION_MODE=live` → `LiveEvaluationProvider` (requires `GROQ_API_KEY`)
 - `EXECUTION_MODE=demo` → `DemoEvaluationProvider` (no API key needed)
 
-### Retry State Machine
+### ⏳ Retry State Machine
 
 ```
                     ┌──────────────────┐
@@ -423,9 +439,9 @@ CandidateEvaluationResult (structured)
 
 ---
 
-## Workflow Diagrams
+## 🧭 Workflow Diagrams
 
-### Single Candidate Evaluation Flow
+### 👤 Single Candidate Evaluation Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -529,7 +545,7 @@ CandidateEvaluationResult (structured)
     └─────────────────────────────────────┘
 ```
 
-### Batch Evaluation Flow
+### 👥 Batch Evaluation Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -577,7 +593,7 @@ CandidateEvaluationResult (structured)
     └─────────────────────────────────────┘
 ```
 
-### Agent Chain Detail
+### 🔗 Agent Chain Detail
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -642,7 +658,7 @@ CandidateEvaluationResult (structured)
     └─────────────────────────────────────┘
 ```
 
-### API Request Flow
+### 📡 API Request Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -692,7 +708,7 @@ CandidateEvaluationResult (structured)
     └─────────────────────────────────────┘
 ```
 
-### Error Handling Flow
+### 🧯 Error Handling Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -725,9 +741,9 @@ CandidateEvaluationResult (structured)
 
 ---
 
-## Execution Modes
+## ⚙️ Execution Modes
 
-### Demo Mode (Presentation-Ready)
+### ✨ Demo Mode (Presentation-Ready)
 
 ```bash
 export EXECUTION_MODE=demo
@@ -740,7 +756,7 @@ python app.py
 - Clear "DEMO MODE" banner in UI
 - Persistence still works if enabled
 
-### Live Mode
+### ⚡ Live Mode
 
 ```bash
 export GROQ_API_KEY=your_key_here
@@ -756,9 +772,9 @@ python app.py
 
 ---
 
-## Evaluation Pipeline
+## ⛓️ Evaluation Pipeline
 
-### Single Candidate Flow
+### 👤 Single Candidate Flow
 
 ```
 Resume PDF/DOCX
@@ -797,7 +813,7 @@ CandidateEvaluationResult
 Persistence + Observability
 ```
 
-### Batch Flow
+### 👥 Batch Flow
 
 ```
 ThreadPoolExecutor (configurable concurrency)
@@ -812,7 +828,7 @@ ThreadPoolExecutor (configurable concurrency)
 
 ---
 
-## Deterministic Ranking
+## 🧮 Deterministic Ranking
 
 `RankingEngine` is the **sole authority** for computing `overall_score` and
 `fitment_level`. It calculates:
@@ -829,7 +845,7 @@ Fitment thresholds:
 
 This is **never overridden** by the LLM, UI, or API layer.
 
-### Score Provenance
+### 🧾 Score Provenance
 
 | Score | Producer | Deterministic | Version |
 |---|---|---|---|
@@ -844,19 +860,19 @@ This is **never overridden** by the LLM, UI, or API layer.
 
 ---
 
-## AI Agents
+## 🤖 AI Agents
 
-### Agent 1 — Resume Parsing
+### 📄 Agent 1 — Resume Parsing
 - Extracts: name, skills, years_experience, education, verifiable_metrics
 - Validates through Pydantic `ExtractedResume` model
 - Retries with validation error feedback (up to `MAX_PARSE_RETRIES`)
 
-### Agent 2 — Skill Verification
+### ✔️ Agent 2 — Skill Verification
 - Validates detected skills against job description
 - Returns: `directly_evidenced`, `inferred_with_confidence`, `weak_inferences_to_flag`
 - Each inference has confidence level (high/medium/low)
 
-### Agent 3 — Gap Evaluation
+### 📏 Agent 3 — Gap Evaluation
 - Scores 4 dimensions (0-100):
   - Technical Depth
   - Seniority Alignment
@@ -864,13 +880,13 @@ This is **never overridden** by the LLM, UI, or API layer.
   - Production Readiness
 - Provides rationale for each score
 
-### Agent 4 — Recruiter Brief
+### ✍️ Agent 4 — Recruiter Brief
 - Natural-language assessment grounded in upstream data
 - References specific metrics and skills from the resume
 
 ---
 
-## Knowledge Graph
+## 🕸️ Knowledge Graph
 
 `src/skills_graph.py` defines a DAG of skill-to-skill "implies exposure to"
 edges. The graph currently has **46 nodes / 52 edges** across:
@@ -894,9 +910,9 @@ Where `graph_adjacency_score` is the F1 (harmonic mean) of:
 
 ---
 
-## Persistence
+## 💾 Persistence
 
-### SQLAlchemy Models
+### 🗃️ SQLAlchemy Models
 
 ```
 Candidate
@@ -910,7 +926,7 @@ Candidate
         └── telemetry (tokens, latency, stage_timings)
 ```
 
-### Evaluation Lifecycle State Diagram
+### 🚦 Evaluation Lifecycle State Diagram
 
 ```
 begin_evaluation()  →  Evaluation(status=RUNNING)
@@ -920,7 +936,7 @@ begin_evaluation()  →  Evaluation(status=RUNNING)
     └── [failure] → fail_evaluation()      →  Evaluation(status=FAILED)
 ```
 
-### Query Methods
+### 🔎 Query Methods
 
 ```python
 store.evaluations.list_recent(limit=50)
@@ -934,11 +950,11 @@ store.evaluations.list_by_ranking_version(version)
 
 ---
 
-## API
+## 🔌 API
 
 FastAPI service with authentication and validation.
 
-### Endpoints
+### 🛣️ Endpoints
 
 | Endpoint | Method | Auth | Description |
 |---|---|---|---|
@@ -949,7 +965,7 @@ FastAPI service with authentication and validation.
 | `/evaluations/{id}` | GET | Yes | Retrieve evaluation by ID |
 | `/candidates/{id}/history` | GET | Yes | Candidate evaluation history |
 
-### Authentication
+### 🔑 Authentication
 
 ```bash
 # Via X-API-Key header
@@ -959,7 +975,7 @@ curl -H "X-API-Key: your_key" http://localhost:8000/evaluations
 curl -H "Authorization: Bearer your_key" http://localhost:8000/evaluations
 ```
 
-### Input Validation
+### ✅ Input Validation
 
 - **Resume**: PDF/DOCX only, max 10MB, filename max 255 chars
 - **Job Description**: 10-10,000 characters, UTF-8 valid
@@ -967,9 +983,9 @@ curl -H "Authorization: Bearer your_key" http://localhost:8000/evaluations
 
 ---
 
-## Observability
+## 📊 Observability
 
-### Per-Evaluation Telemetry
+### ⏱️ Per-Evaluation Telemetry
 
 ```
 EvaluationTelemetry
@@ -1001,7 +1017,7 @@ EvaluationTelemetry
 └── error_message: str | None
 ```
 
-### Structured Logging
+### 📝 Structured Logging
 
 ```json
 {
@@ -1016,9 +1032,9 @@ EvaluationTelemetry
 
 ---
 
-## Security
+## 🛡️ Security
 
-### Threat Model
+### 🚨 Threat Model
 
 | Threat | Mitigation |
 |---|---|
@@ -1030,7 +1046,7 @@ EvaluationTelemetry
 | Resource exhaustion | Pipeline timeout (120s), agent timeout (30s) |
 | Race conditions | Qdrant lock, atomic candidate IDs |
 
-### Prompt Injection Defense
+### 💉 Prompt Injection Defense
 
 `_sanitize_resume_text()` in `src/parsing.py`:
 - Redacts instruction-override phrases (case-insensitive)
@@ -1040,9 +1056,9 @@ EvaluationTelemetry
 
 ---
 
-## Deployment
+## 🚀 Deployment
 
-### Docker (Recommended)
+### 🐳 Docker (Recommended)
 
 ```bash
 # One command
@@ -1051,14 +1067,14 @@ docker compose up --build
 # Then open http://localhost:7860
 ```
 
-### Dockerfile Features
+### 📦 Dockerfile Features
 
 - **Non-root user**: `talentgraph` (not root)
 - **CPU-only PyTorch**: ~2.4GB image (not 5GB+)
 - **Pinned lockfile**: Reproducible builds
 - **Alembic migrations**: Auto-run on startup
 
-### docker-compose.yml
+### 🧰 docker-compose.yml
 
 ```yaml
 services:
@@ -1076,7 +1092,7 @@ services:
       - db-data:/app/talentgraph.db
 ```
 
-### Environment Variables
+### 🔧 Environment Variables
 
 ```bash
 # Required (for live mode)
@@ -1098,9 +1114,9 @@ API_KEY=your_api_key  # for FastAPI authentication
 
 ---
 
-## Evaluation Results
+## 📈 Evaluation Results
 
-### Benchmark: 24 Candidates × 11 JDs
+### 🏆 Benchmark: 24 Candidates × 11 JDs
 
 | Metric | Result |
 |---|---|
@@ -1110,10 +1126,11 @@ API_KEY=your_api_key  # for FastAPI authentication
 | **P@3** | **1.000** |
 | **Spearman** | **0.789** |
 
+> [!NOTE]
 > These values are **measured, not asserted**. Run
 > `python scripts/benchmark_scorer.py` to reproduce.
 
-### HYBRID_ALPHA Sweep Results
+### 🎚️ HYBRID_ALPHA Sweep Results
 
 | α | nDCG@1 | nDCG@3 | P@1 | P@3 | Spearman |
 |---|---|---|---|---|---|
@@ -1133,10 +1150,11 @@ API_KEY=your_api_key  # for FastAPI authentication
 | 0.65 | 1.000 | 0.966 | 1.00 | 0.97 | 0.762 |
 | 0.70 | 1.000 | 0.966 | 1.00 | 0.97 | 0.749 |
 
+> [!IMPORTANT]
 > **Best aggregate Spearman: α=0.40 (0.793)**
 > α=0.0 = graph-adjacency only; α=1.0 = cosine only.
 
-### Baseline Comparison
+### ⚖️ Baseline Comparison
 
 | Metric | TalentGraph (α=0.0) | Keyword Baseline | Delta |
 |---|---|---|---|
@@ -1150,7 +1168,7 @@ API_KEY=your_api_key  # for FastAPI authentication
 matching on aggregate Spearman. The hybrid approach's value shows on
 individual candidates with described skills (prose without exact node names).
 
-### Per-JD Breakdown
+### 📋 Per-JD Breakdown
 
 | JD | Spearman | P@3 | nDCG@3 |
 |---|---|---|---|
@@ -1168,9 +1186,9 @@ individual candidates with described skills (prose without exact node names).
 
 ---
 
-## Demo Mode
+## 🎭 Demo Mode
 
-### Presentation Scenario
+### 🎬 Presentation Scenario
 
 Three deterministic candidates for clear product demonstration:
 
@@ -1180,7 +1198,7 @@ Three deterministic candidates for clear product demonstration:
 | Jordan Rivera (Demo) | 55.0/100 | Moderate Match | Python, Flask, SQL, Git |
 | Casey Morgan (Demo) | 20.0/100 | Weak Match | JavaScript, React, HTML/CSS |
 
-### Running Demo
+### ▶️ Running Demo
 
 ```bash
 # Method 1: Environment variable
@@ -1192,7 +1210,7 @@ docker compose up --build
 # Then set EXECUTION_MODE=demo in .env
 ```
 
-### Demo Invariants
+### 📌 Demo Invariants
 
 - ✅ Deterministic (same input → same output)
 - ✅ No Groq API calls
@@ -1203,9 +1221,9 @@ docker compose up --build
 
 ---
 
-## Testing
+## 🧪 Testing
 
-### Test Suite Summary
+### 🏁 Test Suite Summary
 
 ```
 tests/test_core.py:           158 passed
@@ -1228,7 +1246,7 @@ tests/test_agents_live.py:      3 skipped (no GROQ_API_KEY)
 Total:                        371 passed, 3 skipped, 0 failed
 ```
 
-### Test Categories
+### 🗂️ Test Categories
 
 | Category | Tests | What It Verifies |
 |---|---|---|
@@ -1248,7 +1266,7 @@ Total:                        371 passed, 3 skipped, 0 failed
 | Validation | 9 | File extensions, size limits, JD limits |
 | E2E | 11 | Full pipeline flow, error persistence |
 
-### Other Validation
+### 🔍 Other Validation
 
 ```bash
 # Linting
@@ -1266,7 +1284,7 @@ python scripts/alpha_sweep.py
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```
 talentgraph-ai/
@@ -1313,7 +1331,7 @@ talentgraph-ai/
 
 ---
 
-## Limitations
+## ⚠️ Limitations
 
 - **Live accuracy is thin**: Only one real-key run has been measured. Latency
   varies with Groq free-tier load.
@@ -1326,7 +1344,7 @@ talentgraph-ai/
 
 ---
 
-## Future Work
+## 🔭 Future Work
 
 - **P7**: Kubernetes deployment, Helm charts, horizontal scaling
 - **P8**: Multi-tenant isolation, per-user quotas
@@ -1336,7 +1354,7 @@ talentgraph-ai/
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -1346,13 +1364,13 @@ talentgraph-ai/
 
 ---
 
-## License
+## 📜 License
 
 [MIT](LICENSE) — free to use, modify, and learn from.
 
 ---
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 - **Groq** for free-tier LLM API access
 - **Qdrant** for local vector storage
@@ -1361,3 +1379,15 @@ talentgraph-ai/
 - **Gradio** for the web interface
 - **FastAPI** for the REST API
 - **SQLAlchemy** for database ORM
+
+---
+
+<div align="center">
+
+**TalentGraph AI** · v6.0.0 · Made with ❤️ and 🧠
+
+⭐ If this project helped you, consider giving it a star!
+
+</div>
+````
+
