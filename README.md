@@ -1388,5 +1388,5 @@ talentgraph-ai/
 ⭐ If this project helped you, consider giving it a star!
 
 </div>
-````
+
 
